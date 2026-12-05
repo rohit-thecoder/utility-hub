@@ -48,3 +48,7 @@ Each registered tool now has its own practical guide, example and limitation. To
 Ten practical workflow guides and an editorial policy are linked from the homepage, footer and relevant tools. Sitemap entries exclude hidden tools and omit synthetic last-modified dates. Production indexing defaults to on when not explicitly disabled; Vercel preview builds remain noindex. Explicit NEXT_PUBLIC_ALLOW_INDEXING=false still blocks production crawlers, so verify the Production environment and redeploy with true if needed.
 
 Before resubmission, run the complete build/test suite and HTTP smoke check against the live domain, exercise visible tools with non-sensitive fixtures, verify provider credentials and contact delivery, and monitor genuine usage in Search Console. Keep ads off until approval and applicable consent controls are in place. No traffic or approval is guaranteed.
+
+### Second-pass tool quality fixes
+
+Core calculations now use explicit formulas and finite input validation. Image resizing accepts an explicit longest edge; duplicate output names in ZIP files are preserved. Caption templates respect tone and engagement rejects invalid counts. Regex runs in a time-limited worker. Hidden tool routes are no longer generated. Run npm run test:production and the production smoke checks; browser interaction and external provider validation remain necessary.

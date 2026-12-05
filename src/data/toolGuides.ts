@@ -52,7 +52,7 @@ export const toolGuides: Record<string,ToolGuide> = {
   },
   "image-resizer": {
     "task": "Change the pixel dimensions of an image.",
-    "example": "Prepare a smaller copy for a profile or upload.",
+    "example": "Choose the longest edge in pixels (for example 800); a 1600 × 1200 photo becomes 800 × 600. Output is PNG and preserves aspect ratio.",
     "limit": "Inspect the output dimensions and aspect ratio before submitting."
   },
   "image-cropper": {

@@ -75,7 +75,7 @@ const seoOverrides: Record<string, Partial<Tool>> = {
 export const allTools: Tool[] = categories.flatMap((category) => category.tools.map((record) => {
   const [slug, name] = record.split("|");
   const primaryKeyword = `${name.toLowerCase()} online free`;
-  const seoTitle = `${name} Online Free — QuiikTool`.slice(0, 59);
+  const seoTitle = `${name} Online Free`.slice(0, 60);
   const guide=toolGuides[slug];
   const summary=`${guide.task} ${guide.example} ${guide.limit}`;
   const metaDescription=summary.length<=160?summary:summary.slice(0,157).replace(/\s+\S*$/,"")+"…";

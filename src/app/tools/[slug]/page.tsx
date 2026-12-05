@@ -9,18 +9,18 @@ import {toolGuides} from "@/data/toolGuides";
 import { guidesForTool } from "@/data/editorialGuides";
 import { ToolErrorBoundary } from "@/components/tools/ToolErrorBoundary";
 import { authorizedMediaTools } from "@/lib/advancedToolsConfig";
-import { getTool, allTools, relatedTools, isToolVisible } from "@/data/toolsRegistry";
+import { getTool, visibleTools, relatedTools, isToolVisible } from "@/data/toolsRegistry";
 import { siteConfig } from "@/config/site";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
-export function generateStaticParams() { return allTools.map((tool) => ({ slug: tool.slug })); }
+export function generateStaticParams() { return visibleTools.map((tool) => ({ slug: tool.slug })); }
 export async function generateMetadata({ params }: Props): Promise<Metadata> { const tool = getTool((await params).slug); if (!tool) return {}; if (!isToolVisible(tool)) return { title: `${tool.name} - Temporarily unavailable`, robots: { index: false, follow: true } }; return { title: tool.seoTitle, description: tool.metaDescription, keywords: [tool.primaryKeyword, ...tool.secondaryKeywords], alternates: { canonical: tool.canonical }, openGraph: { title: tool.seoTitle, description: tool.metaDescription, url: tool.canonical, type: "website", siteName: "QuiikTool", locale: "en_US" }, twitter: { card: "summary_large_image", title: tool.seoTitle, description: tool.metaDescription, creator: "@quiiktool" } }; }
 
 
 export default async function ToolPage({ params }: Props) {
   const tool = getTool((await params).slug); if (!tool) notFound();
-  if (!isToolVisible(tool)) return <section className="mx-auto max-w-3xl px-6 py-16"><h1 className="text-3xl font-bold">{tool.name}</h1><p className="mt-4">{authorizedMediaTools.has(tool.slug) ? "Authorized Meta media downloads are disabled in this deployment. Use the platform’s own download or export options for your media." : "This tool is temporarily unavailable while its implementation is being improved. No files or data are needed."}</p><Link href="/all-tools" className="mt-5 inline-block text-blue-700 underline">Browse available tools</Link></section>;
+  if (!isToolVisible(tool)) notFound();
   const online = authorizedMediaTools.has(tool.slug) || ["youtube-title-description-extractor","youtube-tag-extractor","youtube-transcript-generator","instagram-caption-extractor","facebook-caption-extractor","youtube-thumbnail-downloader","what-is-my-ip","internet-speed-latency-test"].includes(tool.slug);
   const related = relatedTools(tool);
   const schema = [

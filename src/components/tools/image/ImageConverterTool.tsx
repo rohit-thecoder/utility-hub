@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import JSZip from "jszip";
+import { uniqueOutputName } from "@/lib/coreQuality";
 import type { Tool } from "@/data/toolsRegistry";
 import { FileDropzone } from "@/components/tools/FileDropzone";
 import { useDownloadWithAd } from "@/components/ads/DownloadInterstitialProvider";
@@ -25,10 +26,10 @@ export function ImageConverterTool({ tool }: { tool: Tool }) {
     if (!files.length) { setMessage("Choose one or more image files first."); return; }
     setBusy(true); setResult(null); setMessage("");
     try {
-      const target = typeFor(tool.slug); const converted: Output[] = [];
+      const target = typeFor(tool.slug); const converted: Output[] = []; const used = new Set<string>();
       for (const file of files) {
         const decoded = await decodeImage(file); const { image } = decoded;
-        const canvas = document.createElement("canvas"); const scale = tool.slug === "ico-converter" ? Math.min(1, 256 / Math.max(image.naturalWidth, image.naturalHeight)) : 1; canvas.width = Math.max(1, Math.round(image.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const canvas = document.createElement("canvas"); if(image.naturalWidth*image.naturalHeight>24000000 || Math.max(image.naturalWidth,image.naturalHeight)>8192){decoded.cleanup();throw Error("Image exceeds supported dimensions.");} const scale = tool.slug === "ico-converter" ? Math.min(1, 256 / Math.max(image.naturalWidth, image.naturalHeight)) : 1; canvas.width = Math.max(1, Math.round(image.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
         const context = canvas.getContext("2d"); if (!context) throw new Error("Canvas conversion is unavailable in this browser.");
         if (target.mime === "image/jpeg") { context.fillStyle = "#ffffff"; context.fillRect(0, 0, canvas.width, canvas.height); }
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
@@ -46,7 +47,7 @@ export function ImageConverterTool({ tool }: { tool: Tool }) {
           view.setUint32(14, png.length, true); view.setUint32(18, 22, true); ico.set(png, 22);
           blob = new Blob([ico], { type: "image/x-icon" });
         }
-        converted.push({ blob, name: file.name.replace(/\.[^.]+$/, "") + "." + (tool.slug === "ico-converter" ? "ico" : target.extension) });
+        converted.push({ blob, name: uniqueOutputName(file.name.replace(/\.[^.]+$/, "") + "." + (tool.slug === "ico-converter" ? "ico" : target.extension),used) });
       }
       const output = converted.length === 1 ? converted[0] : await (async () => { const zip = new JSZip(); converted.forEach((item) => zip.file(item.name, item.blob)); return { blob: await zip.generateAsync({ type: "blob" }), name: `${tool.slug}-batch.zip` }; })();
       setResult(output); setMessage(`Converted ${converted.length} file${converted.length === 1 ? "" : "s"} successfully. Your output is ready to download.`);

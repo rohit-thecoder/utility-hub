@@ -7,7 +7,7 @@ const nonneg = (v: string) => {const x=n(v);if(x<0)throw Error("Enter non-negati
 const fmt = (x:number) => {if(!Number.isFinite(x))throw Error("Result is outside the supported range.");return Number(x.toPrecision(12)).toLocaleString("en-US",{maximumFractionDigits:12});};
 const esc = (s:string) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const link = (s:string) => {const u=new URL(s);if(!["https:","http:"].includes(u.protocol)||u.username||u.password)throw Error("Use a valid HTTP or HTTPS URL.");return u;};
-const date = (s:string) => {const d=new Date(s);if(!Number.isFinite(+d))throw Error("Enter a valid date.");return d;};
+const date = (s:string) => {const d=new Date(s);if(!Number.isFinite(+d)||(/^\d{4}-\d{2}-\d{2}$/.test(s)&&d.toISOString().slice(0,10)!==s))throw Error("Enter a valid date.");return d;};
 const rgb = (s:string) => {if(!/^#[0-9a-f]{6}$/i.test(s))throw Error("Enter a six-digit hex color.");return [1,3,5].map(i=>parseInt(s.slice(i,i+2),16));};
 const words=(s:string)=>[...new Set(s.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}+#.-]*/gu)||[])];
 const emi=(p:number,r:number,m:number)=>r===0?p/m:p*r/(-Math.expm1(-m*Math.log1p(r)));
