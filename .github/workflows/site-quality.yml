@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       NEXT_PUBLIC_SITE_URL: https://quiiktool.com
@@ -33,7 +33,6 @@ jobs:
       - run: npm run verify:tools && npm run test:youtube && npm run test:restored && npm run test:production
       - run: npm run build
       - run: npx tsx scripts/audit-manifest.ts > audit-manifest.json
-      - run: python -m pip install playwright==1.51.0 && python -m playwright install --with-deps chromium
       - name: Start production build
         run: |
           npm run start -- --hostname 127.0.0.1 > server.log 2>&1 &
@@ -48,11 +47,11 @@ jobs:
           SMOKE_BASE_URL: http://127.0.0.1:3000
           SMOKE_EXPECT_INDEXING: "true"
         run: npm run smoke:production
+      - name: API contract checks
+        run: python scripts/api-audit.py
+      - run: python -m pip install playwright==1.51.0 && python -m playwright install --with-deps chromium
       - name: Browser route and interaction audit
         run: python scripts/browser-audit.py
-      - name: API contract checks
-        if: success() || failure()
-        run: python scripts/api-audit.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -62,8 +61,8 @@ jobs:
             api-audit.json
             server.log
   live:
-    if: github.event_name == 'workflow_dispatch' && inputs.live
-    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.live)
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     env:
       SMOKE_BASE_URL: https://quiiktool.com
@@ -80,6 +79,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: npm ci
+      - name: Check production rollout marker
+        run: |
+          for i in $(seq 1 24); do
+            if curl -fsS --max-time 15 https://quiiktool.com/tools/percentage-calculator | grep -q 'data-tool-workspace="percentage-calculator"'; then exit 0; fi
+            sleep 10
+          done
+          echo 'Updated production page is not reachable yet; live audit cannot verify it.'
+          exit 1
       - run: npm run smoke:production
       - name: Live API checks
         if: success() || failure()
