@@ -33,7 +33,7 @@ Text, image, file, browser-device and network utility workspaces now cover 93 ad
 
 AI Image Enhancer uses the trained UpscalerJS default 2× ESRGAN model; PDF to JPG and scanned PDF OCR use PDF.js and Tesseract.js; Protect PDF uses AES-256 via @pdfsmaller/pdf-encrypt. Browser assets are prepared from pinned upstream npm tarballs by `npm run prepare:advanced` (automatically before `npm run dev` and `npm run build`); an internet connection is needed for initial preparation, and npm and tar must be available. Generated assets are not committed, and no changes to the existing dependency lockfile are required. Review output and test encrypted documents in a separate PDF reader. OCR language files may be fetched by Tesseract.
 
-The two Meta downloader routes use the official Graph API and are gated by `NEXT_PUBLIC_ENABLE_DOWNLOADERS=true` (false by default). Visitors must supply their own authorized access token and media ID or supported URL. Do not configure a shared server-side Meta token. No arbitrary public post scraping or proxying. Instagram search by permalink is limited to the first 150 media items; media IDs can be entered directly. Facebook short share URLs are not resolved. Signed output links can expire. Test with actual authorized accounts before enabling indexing/advertising. The legacy social-fetch endpoint is retired.
+The two Meta media download routes have been retired from the public catalog and the API returns HTTP 410. Use platform-native download/export features.
 
 ## Production readiness checks
 
@@ -42,3 +42,9 @@ Run `npm run verify:tools`, `npm run test:youtube`, `npm run test:restored`, `np
 The API guard uses per-instance bounded memory limits (20 YouTube metadata, 8 captions, 3 hosted transcription, 5 authorized media, 4 speed downloads, 30 pings per IP per minute plus per-instance global caps). These are not distributed rate limits; deploy Vercel Firewall or a shared rate-limit store and upstream quota ceilings for robust cross-instance protection. No IP or input is persisted by the limiter. Request bodies have explicit size limits. Provider access remains configuration-dependent. AdSense verification is preserved; manual and Auto Ads are not activated by this update.
 
 Each registered tool now has its own practical guide, example and limitation. Tool workspaces use dynamic imports to avoid loading unrelated implementations on initial navigation. Verify production environment variables and run browser/device tests before advertising.
+
+## Content quality and AdSense review (December 5, 2026)
+
+Ten practical workflow guides and an editorial policy are linked from the homepage, footer and relevant tools. Sitemap entries exclude hidden tools and omit synthetic last-modified dates. Production indexing defaults to on when not explicitly disabled; Vercel preview builds remain noindex. Explicit NEXT_PUBLIC_ALLOW_INDEXING=false still blocks production crawlers, so verify the Production environment and redeploy with true if needed.
+
+Before resubmission, run the complete build/test suite and HTTP smoke check against the live domain, exercise visible tools with non-sensitive fixtures, verify provider credentials and contact delivery, and monitor genuine usage in Search Console. Keep ads off until approval and applicable consent controls are in place. No traffic or approval is guaranteed.

@@ -11,3 +11,8 @@ test("bounded body rejects oversized content-length",async()=>{await assert.reje
 test("password output and entropy",()=>{const result=generatePassword(32);assert.equal(result.password.length,32);assert.ok([...result.password].every(c=>PASSWORD_ALPHABET.includes(c)));assert.equal(result.entropy,Math.floor(32*Math.log2(PASSWORD_ALPHABET.length)));assert.throws(()=>generatePassword(4));});
 test("all registered tools have unique practical guides",()=>{assert.equal(allTools.length,170);assert.equal(Object.keys(toolGuides).length,170);assert.equal(new Set(allTools.map(t=>t.metaDescription)).size,170);for(const tool of allTools){const guide=toolGuides[tool.slug];assert.ok(guide?.task&&guide?.example&&guide?.limit,tool.slug);assert.ok(tool.faqs.length>=4);}});
 test("PDF page selection validates bounds and deduplicates",()=>{assert.deepEqual(pdfPageSelection("3,1-2,3",5),[3,1,2]);assert.deepEqual(pdfPageSelection("",3),[1,2,3]);assert.throws(()=>pdfPageSelection("0",5));assert.throws(()=>pdfPageSelection("",31));});
+
+import { editorialGuides } from "../src/data/editorialGuides";
+import { visibleTools } from "../src/data/toolsRegistry";
+test("editorial guides have unique routes and published tool links",()=>{assert.equal(new Set(editorialGuides.map(g=>g.slug)).size,editorialGuides.length);for(const g of editorialGuides){assert.ok(g.sections.length>=4);assert.ok(g.sections.every(([heading,body])=>heading.length>5&&body.length>80));for(const slug of g.tools)assert.ok(visibleTools.some(t=>t.slug===slug),slug);}});
+test("retired media retrieval is not published",()=>{assert.ok(!visibleTools.some(t=>["instagram-reel-post-downloader","facebook-reel-video-downloader"].includes(t.slug)));});

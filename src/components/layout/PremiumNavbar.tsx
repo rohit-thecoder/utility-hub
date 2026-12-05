@@ -70,7 +70,7 @@ export function PremiumNavbar() {
           <summary className="list-none rounded-lg px-3 py-2 text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-700">Popular tools</summary>
           <div className="absolute left-0 top-10 w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">{popularTools.slice(0, 8).map((slug) => { const tool = visibleTools.find((item) => item.slug === slug); return tool && <Link key={slug} href={`/tools/${slug}`} className="block rounded-xl p-3 text-sm font-bold text-slate-700 hover:bg-blue-50">{tool.name}</Link>; })}</div>
         </details>
-        <Link href="/all-tools" className="rounded-lg px-3 py-2 text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-700">All tools</Link>
+        <Link href="/all-tools" className="rounded-lg px-3 py-2 text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-700">All tools</Link><Link href="/guides" className="rounded-lg px-3 py-2 text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-700">Guides</Link>
         <Link href="/category/creator-tools" className="rounded-lg px-3 py-2 text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-blue-700">YouTube Suite <span className="ml-1 rounded-full bg-orange-100 px-1.5 py-0.5 text-[9px] text-orange-700">HOT</span></Link>
       </nav>
 

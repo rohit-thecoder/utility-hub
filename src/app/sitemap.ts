@@ -1,4 +1,8 @@
 import type { MetadataRoute } from "next";
 import { activeCategories, visibleTools } from "@/data/toolsRegistry";
+import { editorialGuides } from "@/data/editorialGuides";
 import { siteConfig } from "@/config/site";
-export default function sitemap(): MetadataRoute.Sitemap { const now = new Date(); return [{ url: siteConfig.url, lastModified: now, changeFrequency: "weekly", priority: 1 }, { url: `${siteConfig.url}/all-tools`, lastModified: now, changeFrequency: "weekly", priority: .9 }, ...visibleTools.map((tool) => ({ url: `${siteConfig.url}/tools/${tool.slug}`, lastModified: now, changeFrequency: "monthly" as const, priority: .9 })), ...activeCategories.map((category) => ({ url: `${siteConfig.url}/category/${category.slug}`, lastModified: now, changeFrequency: "weekly" as const, priority: .8 })), ...["about", "contact", "privacy-policy", "terms", "disclaimer"].map((page) => ({ url: `${siteConfig.url}/${page}`, lastModified: now, changeFrequency: "yearly" as const, priority: .4 }))]; }
+export default function sitemap(): MetadataRoute.Sitemap {
+ const paths = ["", "/all-tools", "/guides", "/editorial-policy", "/about", "/contact", "/privacy-policy", "/terms", "/disclaimer", ...visibleTools.map(tool=>"/tools/"+tool.slug), ...activeCategories.map(category=>"/category/"+category.slug), ...editorialGuides.map(guide=>"/guides/"+guide.slug)];
+ return paths.map(path=>({url:siteConfig.url+path}));
+}

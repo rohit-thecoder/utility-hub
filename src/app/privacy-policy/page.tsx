@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/LegalPage";
 export const metadata: Metadata = { title: "Privacy Policy", description: "How QuiikTool handles local files, online lookups, cookies and advertising." };
-export default function Page() { return <LegalPage title="Privacy Policy" intro="Last updated: November 28, 2026. This notice explains how QuiikTool processes information when you visit or use a tool." sections={[
+export default function Page() { return <LegalPage title="Privacy Policy" intro="Last updated: December 5, 2026. This notice explains how QuiikTool processes information when you visit or use a tool." sections={[
   {
     "heading": "Local tools and device storage",
     "body": "Most file conversions, text utilities and calculators process inputs in your browser without uploading them to QuiikTool. Recent tools and some productivity tools may store preferences, notes, tasks or progress in browser local storage. You can remove this data through your browser’s site-data settings. No account is required."
   },
   {
     "heading": "Online tools and third-party services",
-    "body": "YouTube metadata requests send the supplied video identifier to YouTube Data API Services through our server. Instagram and Facebook caption lookups may send the public post URL to a configured RapidAPI provider. If you choose hosted transcription, your selected media file is sent through our server to Groq for processing. These services may handle information under their own terms and privacy policies. Do not upload confidential or unauthorized material. Manual caption analysis is available without an online lookup. If enabled, authorized Meta media downloads send the user-supplied access token and media identifier through our server to Meta for a single request. The application does not retain the token, and does not proxy the returned media file. PDF rendering, encryption and AI upscaling process selected files on the device using self-hosted libraries; OCR may fetch language-model assets."
+    "body": "YouTube metadata requests send the supplied video identifier to YouTube Data API Services through our server. Instagram and Facebook caption lookups may send the public post URL to a configured RapidAPI provider. If you choose hosted transcription, your selected media file is sent through our server to Groq for processing. These services may handle information under their own terms and privacy policies. Do not upload confidential or unauthorized material. Manual caption analysis is available without an online lookup. The former authorized Meta media retrieval service has been retired; use the platform's own export options. PDF rendering, encryption and AI upscaling process selected files on the device using self-hosted libraries; OCR may fetch language-model assets."
   },
   {
     "heading": "Hosting and technical information",
