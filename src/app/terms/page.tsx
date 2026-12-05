@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { LegalPage } from "@/components/legal/LegalPage";
-export const metadata: Metadata = { title: "Terms of Use", description: "Conditions for using QuiikTool and third-party integrations." };
+export const metadata: Metadata = { alternates: { canonical: siteConfig.url + "/terms" }, title: "Terms of Use", description: "Conditions for using QuiikTool and third-party integrations." };
 export default function Page() { return <LegalPage title="Terms of Use" intro="Last updated: November 28, 2026. By using QuiikTool, you agree to these terms and applicable law." sections={[
   {
     "heading": "Access and availability",

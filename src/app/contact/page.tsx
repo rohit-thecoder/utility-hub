@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { LegalPage } from "@/components/legal/LegalPage";
-export const metadata: Metadata = { title: "Contact QuiikTool", description: "Report a tool problem, privacy concern or copyright issue." };
+export const metadata: Metadata = { alternates: { canonical: siteConfig.url + "/contact" }, title: "Contact QuiikTool", description: "Report a tool problem, privacy concern or copyright issue." };
 export default function Page() { return <LegalPage title="Contact QuiikTool" intro="Use the email below to reach QuiikTool about website functionality, feedback or policy concerns." sections={[
   {
     "heading": "Report a broken tool",

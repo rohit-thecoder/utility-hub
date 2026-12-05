@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { LegalPage } from "@/components/legal/LegalPage";
-export const metadata: Metadata = { title: "About QuiikTool", description: "Learn how QuiikTool builds browser-first utilities and handles online tools." };
+export const metadata: Metadata = { alternates: { canonical: siteConfig.url + "/about" }, title: "About QuiikTool", description: "Learn how QuiikTool builds browser-first utilities and handles online tools." };
 export default function Page() { return <LegalPage title="About QuiikTool" intro="QuiikTool is an independent, general-purpose utility website designed for everyday tasks, from converting images to checking text and preparing creator workflows." sections={[
   {
     "heading": "What we build",

@@ -1,0 +1,91 @@
+name: Site quality verification
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      live:
+        description: "Also verify the public production domain and one YouTube metadata request"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: site-quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      NEXT_PUBLIC_SITE_URL: https://quiiktool.com
+      NEXT_PUBLIC_ALLOW_INDEXING: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: npm run verify:tools && npm run test:youtube && npm run test:restored && npm run test:production
+      - run: npm run build
+      - run: npx tsx scripts/audit-manifest.ts > audit-manifest.json
+      - run: python -m pip install playwright==1.51.0 && python -m playwright install --with-deps chromium
+      - name: Start production build
+        run: |
+          npm run start -- --hostname 127.0.0.1 > server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/ >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat server.log
+          exit 1
+      - name: HTTP and crawler checks
+        env:
+          SMOKE_BASE_URL: http://127.0.0.1:3000
+          SMOKE_EXPECT_INDEXING: "true"
+        run: npm run smoke:production
+      - name: Browser route and interaction audit
+        run: python scripts/browser-audit.py
+      - name: API contract checks
+        if: success() || failure()
+        run: python scripts/api-audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-and-api-reports
+          path: |
+            browser-audit.json
+            api-audit.json
+            server.log
+  live:
+    if: github.event_name == 'workflow_dispatch' && inputs.live
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SMOKE_BASE_URL: https://quiiktool.com
+      SMOKE_EXPECT_INDEXING: "true"
+      INSTAGRAM_QA_URL: ${{ vars.INSTAGRAM_QA_URL }}
+      FACEBOOK_QA_URL: ${{ vars.FACEBOOK_QA_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: npm run smoke:production
+      - name: Live API checks
+        if: success() || failure()
+        run: python scripts/api-audit.py --base https://quiiktool.com --live --report live-api-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-api-report
+          path: live-api-audit.json

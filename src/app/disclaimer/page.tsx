@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { LegalPage } from "@/components/legal/LegalPage";
-export const metadata: Metadata = { title: "Disclaimer", description: "Limitations of calculations, online metadata, conversion and generated outputs." };
+export const metadata: Metadata = { alternates: { canonical: siteConfig.url + "/disclaimer" }, title: "Disclaimer", description: "Limitations of calculations, online metadata, conversion and generated outputs." };
 export default function Page() { return <LegalPage title="Disclaimer" intro="Last updated: November 28, 2026. QuiikTool offers general-purpose utilities for convenience and learning." sections={[
   {
     "heading": "Not professional advice",

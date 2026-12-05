@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { siteConfig } from "@/config/site";
 import { LegalPage } from "@/components/legal/LegalPage";
-export const metadata: Metadata = { title: "Privacy Policy", description: "How QuiikTool handles local files, online lookups, cookies and advertising." };
+export const metadata: Metadata = { alternates: { canonical: siteConfig.url + "/privacy-policy" }, title: "Privacy Policy", description: "How QuiikTool handles local files, online lookups, cookies and advertising." };
 export default function Page() { return <LegalPage title="Privacy Policy" intro="Last updated: December 5, 2026. This notice explains how QuiikTool processes information when you visit or use a tool." sections={[
   {
     "heading": "Local tools and device storage",
