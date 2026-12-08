@@ -21,7 +21,7 @@ export default function Page() { return <LegalPage title="Privacy Policy" intro=
   },
   {
     "heading": "Optional Adsterra advertising",
-    "body": "Adsterra and its advertising partners may receive device identifiers, IP addresses, browser information and use cookies to deliver and measure optional advertisements. We configure Adsterra for non-adult advertising. Where consent is required, advertising cookies and related tracking are subject to your consent. You can decline or withdraw your choice using Advertising preferences in the footer. See adsterra.com/privacy-policy/ for provider information. Tools remain available regardless of your advertising preferences."
+    "body": "Adsterra and its advertising partners may receive device identifiers, IP addresses, browser information and use cookies to deliver and measure optional advertisements. We configure Adsterra for non-adult advertising. Formats may include display banners, sponsored links, native ads, floating ads and popunders; sponsored destinations have their own privacy practices. Where consent is required, advertising cookies and related tracking are subject to your consent. You can decline or withdraw your choice using Advertising preferences in the footer. See adsterra.com/privacy-policy/ for provider information. Tools remain available regardless of your advertising preferences."
   },
   {
     "heading": "Your choices and rights",

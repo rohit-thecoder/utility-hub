@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { AdsterraGlobalFormats } from "@/components/ads/AdsterraExtra";
 import { Footer } from "@/components/layout/Footer";
 import { PremiumNavbar } from "@/components/layout/PremiumNavbar";
 import { siteConfig } from "@/config/site";
@@ -31,5 +32,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" className={`${inter.variable} ${jakarta.variable} ${mono.variable}`}><body className="min-h-screen overflow-x-hidden"><DownloadInterstitialProvider><PremiumNavbar /><main className="min-h-[calc(100vh-13rem)]">{children}</main><Footer /></DownloadInterstitialProvider></body></html>;
+  return <html lang="en" className={`${inter.variable} ${jakarta.variable} ${mono.variable}`}><body className="min-h-screen overflow-x-hidden"><DownloadInterstitialProvider><PremiumNavbar /><main className="min-h-[calc(100vh-13rem)]">{children}</main><Footer /><AdsterraGlobalFormats /></DownloadInterstitialProvider></body></html>;
 }

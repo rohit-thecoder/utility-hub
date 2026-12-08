@@ -14,6 +14,7 @@ export function AdSlot({ placement = "Leaderboard", className = "", slotId }: { 
   useEffect(() => { if (!adsterraEnabled && siteConfig.adsenseClientId && slotId && /^\d+$/.test(slotId) && !loaded.current) { try { window.adsbygoogle = window.adsbygoogle || []; window.adsbygoogle.push({}); loaded.current = true; } catch { /* Ad blockers must not affect tool use. */ } } }, [slotId]);
   if (adsterraEnabled) {
     if (placement === "Leaderboard" || placement === "Rectangle") return <AdsterraBanner rectangle={placement === "Rectangle"} className={className} />;
+    if (placement === "SidebarTall") return <AdsterraBanner rail className={className} />;
     return null;
   }
   if (!siteConfig.adsenseClientId || !slotId || !/^\d+$/.test(slotId) || placement === "Interstitial" || placement === "Result") return null;

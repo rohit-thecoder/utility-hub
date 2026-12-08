@@ -13,6 +13,9 @@ const enabled = process.env.NEXT_PUBLIC_ENABLE_ADSTERRA !== "false" && process.e
 const units = {
   desktop: { key: "38e18d5efe3e356399489bb1fa4828da", width: 728, height: 90 },
   rectangle: { key: "b28e1d8f0f445a7f0a2951218d678996", width: 300, height: 250 },
+  tablet: { key: "191fdca81185d688e15c90dd15a598cf", width: 468, height: 60 },
+  shortRail: { key: "246325a3e62791b05b98d2b6b0df4f06", width: 160, height: 300 },
+  tallRail: { key: "544ded3b7c685100326fcfa0a2899dac", width: 160, height: 600 },
   mobile: { key: "280a1d8936ea518c1c272446ac605c5e", width: 320, height: 50 },
 } as const;
 
@@ -85,7 +88,7 @@ function save(choice: Choice) {
   try { localStorage.setItem(preferenceKey, choice); } catch { /* Fail closed. */ }
   window.dispatchEvent(new Event(preferenceEvent));
 }
-function useChoice() {
+export function useChoice() {
   return useSyncExternalStore(subscribe, snapshot, (): Choice => "deny");
 }
 export function AdPrivacyChoices() {
@@ -94,7 +97,7 @@ export function AdPrivacyChoices() {
   if (choice === "deny") return <button type="button" className="text-left text-xs text-slate-500 underline" onClick={() => save("unset")}>Advertising preferences</button>;
   return <button type="button" className="text-left text-xs text-slate-500 underline" onClick={() => save("deny")}>Disable optional advertising</button>;
 }
-export function AdsterraBanner({ rectangle = false, className = "" }: { rectangle?: boolean; className?: string }) {
+export function AdsterraBanner({ rectangle = false, rail = false, className = "" }: { rectangle?: boolean; rail?: boolean; className?: string }) {
   const choice = useChoice();
   const container = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -107,13 +110,14 @@ export function AdsterraBanner({ rectangle = false, className = "" }: { rectangl
   }, [choice]);
   if (!enabled || choice === "deny" || choice === "inactive") return null;
   if (choice === "unset") {
-    if (rectangle) return null;
+    if (rectangle || rail) return null;
     return <aside className={`rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 ${className}`} aria-label="Advertising preferences">
       <p>Advertising partners may use cookies and device identifiers. <Link href="/privacy-policy" className="underline">Privacy policy</Link>.</p>
       <div className="mt-3 flex flex-wrap gap-3"><button type="button" className="rounded-lg border border-slate-300 px-3 py-2 font-semibold" onClick={() => save("deny")}>Reject optional cookies</button><button type="button" className="rounded-lg bg-blue-700 px-3 py-2 font-semibold text-white" onClick={() => save("allow")}>Accept advertising cookies</button></div>
     </aside>;
   }
-  const unit = rectangle ? (width >= 300 ? units.rectangle : null) : width >= 728 ? units.desktop : width >= 320 ? units.mobile : null;
+  const extraSizes = process.env.NEXT_PUBLIC_ENABLE_EXTRA_BANNERS !== "false";
+  const unit = rail ? (extraSizes && width >= 160 ? (width >= 300 ? units.tallRail : units.shortRail) : null) : rectangle ? (width >= 300 ? units.rectangle : extraSizes && width >= 160 ? units.shortRail : null) : width >= 728 ? units.desktop : extraSizes && width >= 468 ? units.tablet : width >= 320 ? units.mobile : width >= 300 ? units.rectangle : null;
   return <aside aria-label="Advertisement" className={`min-w-0 text-center ${className}`}>
     <div ref={container} className="w-full min-w-0">
       {unit && <><p className="mb-2 text-[10px] uppercase tracking-widest text-slate-500">Advertisement</p><MountedAd key={unit.key} unit={unit} /></>}
