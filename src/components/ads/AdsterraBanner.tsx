@@ -60,7 +60,7 @@ export function AdsterraBanner({ rectangle = false, className = "" }: { rectangl
     </aside>;
   }
   const unit = rectangle ? (width >= 300 ? units.rectangle : null) : width >= 728 ? units.desktop : width >= 320 ? units.mobile : null;
-  const html = unit ? `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;overflow:hidden}</style></head><body><script>var atOptions=${JSON.stringify({key:unit.key,format:"iframe",height:unit.height,width:unit.width,params:{}})};</script><script data-cfasync="false" src="https://bicea.org/22/${unit.key}"></script></body></html>` : "";
+  const html = unit ? `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;overflow:hidden}</style></head><body><script>window.atOptions=${JSON.stringify({key:unit.key,format:"iframe",height:unit.height,width:unit.width,params:{}})};</script><script data-cfasync="false" src="https://bicea.org/22/${unit.key}"></script></body></html>` : "";
   return <aside aria-label="Advertisement" className={`min-w-0 text-center ${className}`}>
     <div ref={container} className="w-full min-w-0">
       {unit && <><p className="mb-2 text-[10px] uppercase tracking-widest text-slate-500">Advertisement</p><iframe key={unit.key} title="Advertisement" sandbox="allow-scripts allow-popups" srcDoc={html} width={unit.width} height={unit.height} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" className="mx-auto block max-w-full border-0" /></>}
