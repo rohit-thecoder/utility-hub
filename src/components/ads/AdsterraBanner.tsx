@@ -5,7 +5,9 @@ import Link from "next/link";
 
 const preferenceKey = "quiiktool-adsterra-consent-v1";
 const preferenceEvent = "quiiktool-ad-preference";
-type Choice = "allow" | "deny" | "unset";
+type Choice = "allow" | "deny" | "unset" | "inactive";
+// Set only after confirming the applicable consent requirements for the audience.
+const automatic = process.env.NEXT_PUBLIC_ADSTERRA_AUTO_LOAD === "true";
 const enabled = process.env.NEXT_PUBLIC_ENABLE_ADSTERRA !== "false" && process.env.NODE_ENV === "production";
 const units = {
   desktop: { key: "38e18d5efe3e356399489bb1fa4828da", width: 728, height: 90 },
@@ -15,9 +17,9 @@ const units = {
 
 function snapshot(): Choice {
   try {
-    if (!enabled || !["quiiktool.com", "www.quiiktool.com"].includes(window.location.hostname)) return "deny";
+    if (!enabled || !["quiiktool.com", "www.quiiktool.com"].includes(window.location.hostname)) return "inactive";
     const value = localStorage.getItem(preferenceKey);
-    return value === "allow" || value === "deny" ? value : "unset";
+    return value === "allow" || value === "deny" ? value : automatic ? "allow" : "unset";
   } catch { return "deny"; }
 }
 function subscribe(callback: () => void) {
@@ -37,7 +39,8 @@ function useChoice() {
 }
 export function AdPrivacyChoices() {
   const choice = useChoice();
-  if (!enabled || choice === "deny") return <button type="button" className="text-left text-xs text-slate-500 underline" onClick={() => save("unset")}>Advertising preferences</button>;
+  if (!enabled || choice === "inactive") return null;
+  if (choice === "deny") return <button type="button" className="text-left text-xs text-slate-500 underline" onClick={() => save("unset")}>Advertising preferences</button>;
   return <button type="button" className="text-left text-xs text-slate-500 underline" onClick={() => save("deny")}>Disable optional advertising</button>;
 }
 export function AdsterraBanner({ rectangle = false, className = "" }: { rectangle?: boolean; className?: string }) {
@@ -51,12 +54,12 @@ export function AdsterraBanner({ rectangle = false, className = "" }: { rectangl
     observer.observe(element);
     return () => observer.disconnect();
   }, [choice]);
-  if (!enabled || choice === "deny") return null;
+  if (!enabled || choice === "deny" || choice === "inactive") return null;
   if (choice === "unset") {
     if (rectangle) return null;
-    return <aside className={`rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600 ${className}`} aria-label="Advertising preferences">
-      <p>Optional third-party advertising may use cookies and device identifiers and may include mature advertising. Only adults aged 18 or older should opt in. Tools remain free without ads. <Link href="/privacy-policy" className="underline">Privacy policy</Link>.</p>
-      <div className="mt-3 flex flex-wrap gap-3"><button type="button" className="rounded-lg border border-slate-300 px-3 py-2 font-semibold" onClick={() => save("deny")}>Continue without ads</button><button type="button" className="rounded-lg bg-blue-700 px-3 py-2 font-semibold text-white" onClick={() => save("allow")}>I am 18+ and allow ads</button></div>
+    return <aside className={`rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 ${className}`} aria-label="Advertising preferences">
+      <p>Advertising partners may use cookies and device identifiers. <Link href="/privacy-policy" className="underline">Privacy policy</Link>.</p>
+      <div className="mt-3 flex flex-wrap gap-3"><button type="button" className="rounded-lg border border-slate-300 px-3 py-2 font-semibold" onClick={() => save("deny")}>Reject optional cookies</button><button type="button" className="rounded-lg bg-blue-700 px-3 py-2 font-semibold text-white" onClick={() => save("allow")}>Accept advertising cookies</button></div>
     </aside>;
   }
   const unit = rectangle ? (width >= 300 ? units.rectangle : null) : width >= 728 ? units.desktop : width >= 320 ? units.mobile : null;
