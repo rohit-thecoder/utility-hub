@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { LegalPage } from "@/components/legal/LegalPage";
 export const metadata: Metadata = { alternates: { canonical: siteConfig.url + "/privacy-policy" }, title: "Privacy Policy", description: "How QuiikTool handles local files, online lookups, cookies and advertising." };
-export default function Page() { return <LegalPage title="Privacy Policy" intro="Last updated: December 5, 2026. This notice explains how QuiikTool processes information when you visit or use a tool." sections={[
+export default function Page() { return <LegalPage title="Privacy Policy" intro="Last updated: December 8, 2026. This notice explains how QuiikTool processes information when you visit or use a tool." sections={[
   {
     "heading": "Local tools and device storage",
     "body": "Most file conversions, text utilities and calculators process inputs in your browser without uploading them to QuiikTool. Recent tools and some productivity tools may store preferences, notes, tasks or progress in browser local storage. You can remove this data through your browser’s site-data settings. No account is required."
@@ -18,6 +18,10 @@ export default function Page() { return <LegalPage title="Privacy Policy" intro=
   {
     "heading": "Google advertising and cookies",
     "body": "If advertising is enabled, Google AdSense and its advertising partners may use cookies, web beacons, IP addresses and other identifiers to deliver, personalize, measure and protect ads. Google and third-party vendors may use cookies based on your previous visits to this or other websites. You can manage personalized ads through Google My Ad Center at myadcenter.google.com and use browser settings to control cookies. Where required, consent and privacy choices must be provided through the applicable consent management platform before advertising is enabled."
+  },
+  {
+    "heading": "Optional Adsterra advertising",
+    "body": "Adsterra and its advertising partners may receive device identifiers, IP addresses, browser information and use cookies to deliver and measure optional advertisements. Adsterra inventory may include mature advertising. We request an adult self-confirmation and opt-in before loading these ads; this is not independent age verification. You can decline or withdraw your choice using Advertising preferences in the footer. See adsterra.com/privacy-policy/ for provider information. Tools are available without opting in."
   },
   {
     "heading": "Your choices and rights",
