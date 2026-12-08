@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const preferenceKey = "quiiktool-adsterra-consent-v1";
 const preferenceEvent = "quiiktool-ad-preference";
@@ -14,6 +15,56 @@ const units = {
   rectangle: { key: "b28e1d8f0f445a7f0a2951218d678996", width: 300, height: 250 },
   mobile: { key: "280a1d8936ea518c1c272446ac605c5e", width: 320, height: 50 },
 } as const;
+
+type AdUnit = (typeof units)[keyof typeof units];
+type AdOptions = { key: string; format: string; height: number; width: number; params: Record<string, never> };
+type AdWindow = Window & { atOptions?: AdOptions };
+
+// The vendor uses a shared window.atOptions object. Load one script at a
+// time so two placements cannot overwrite each other's configuration.
+let scriptQueue: Promise<void> = Promise.resolve();
+
+function MountedAd({ unit }: { unit: AdUnit }) {
+  const host = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  useEffect(() => {
+    const element = host.current;
+    if (!element) return;
+    let cancelled = false;
+    const mount = document.createElement("div");
+    mount.style.width = unit.width + "px";
+    mount.style.minHeight = unit.height + "px";
+    element.appendChild(mount);
+    scriptQueue = scriptQueue.catch(() => undefined).then(() => {
+      if (cancelled || !mount.isConnected) return;
+      return new Promise<void>((resolve) => {
+        const adWindow = window as AdWindow;
+        const options: AdOptions = { key: unit.key, format: "iframe", height: unit.height, width: unit.width, params: {} };
+        // Assignment creates a configurable property, unlike a global var.
+        adWindow.atOptions = options;
+        const script = document.createElement("script");
+        script.src = "https://bicea.org/22/" + unit.key;
+        script.async = true;
+        script.setAttribute("data-cfasync", "false");
+        const finish = () => {
+          script.onload = null;
+          script.onerror = null;
+          if (adWindow.atOptions === options) delete adWindow.atOptions;
+          if (cancelled) mount.remove();
+          resolve();
+        };
+        script.onload = finish;
+        script.onerror = finish;
+        mount.appendChild(script);
+      });
+    });
+    return () => {
+      cancelled = true;
+      mount.remove();
+    };
+  }, [unit, pathname]);
+  return <div ref={host} className="mx-auto block max-w-full" style={{ width: unit.width, minHeight: unit.height }} />;
+}
 
 function snapshot(): Choice {
   try {
@@ -63,10 +114,9 @@ export function AdsterraBanner({ rectangle = false, className = "" }: { rectangl
     </aside>;
   }
   const unit = rectangle ? (width >= 300 ? units.rectangle : null) : width >= 728 ? units.desktop : width >= 320 ? units.mobile : null;
-  const html = unit ? `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;overflow:hidden}</style></head><body><script>window.atOptions=${JSON.stringify({key:unit.key,format:"iframe",height:unit.height,width:unit.width,params:{}})};</script><script data-cfasync="false" src="https://bicea.org/22/${unit.key}"></script></body></html>` : "";
   return <aside aria-label="Advertisement" className={`min-w-0 text-center ${className}`}>
     <div ref={container} className="w-full min-w-0">
-      {unit && <><p className="mb-2 text-[10px] uppercase tracking-widest text-slate-500">Advertisement</p><iframe key={unit.key} title="Advertisement" sandbox="allow-scripts allow-popups" srcDoc={html} width={unit.width} height={unit.height} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" className="mx-auto block max-w-full border-0" /></>}
+      {unit && <><p className="mb-2 text-[10px] uppercase tracking-widest text-slate-500">Advertisement</p><MountedAd key={unit.key} unit={unit} /></>}
     </div>
   </aside>;
 }
