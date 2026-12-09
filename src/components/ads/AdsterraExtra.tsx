@@ -7,41 +7,6 @@ import { useChoice } from "./AdsterraBanner";
 const nativeKey = "d892ab7d47d9b35c7b9cc2934211d5a0";
 const nativeId = "container-" + nativeKey;
 const smartlink = "https://arwf.org/4/13844efa46982bdc5d8df6ec6a154627";
-const globalScripts = [
-  { name: "social", enabled: process.env.NEXT_PUBLIC_ENABLE_SOCIAL_BAR !== "false", url: "https://bicea.org/14/65285fc14beee81e21b22605f260347b" },
-  { name: "popunder", enabled: process.env.NEXT_PUBLIC_ENABLE_POPUNDER !== "false", url: "https://afders.org/1/80047a8ac4a6ea3373ef5f5734d7ca59" },
-] as const;
-const loaded = new Set<string>();
-
-function contentRoute(path: string) {
-  return path === "/" || /^\/(tools\/[^/]+|category\/[^/]+|guides(?:\/[^/]+)?|all-tools)\/?$/.test(path);
-}
-
-export function AdsterraGlobalFormats() {
-  const choice = useChoice();
-  const pathname = usePathname();
-  useEffect(() => {
-    if (choice !== "allow" || !contentRoute(pathname)) return;
-    // These are sitewide vendor scripts. Do not reload on SPA navigation.
-    for (const item of globalScripts) {
-      if (!item.enabled || loaded.has(item.name)) continue;
-      const script = document.createElement("script");
-      script.src = item.url;
-      script.async = true;
-      script.setAttribute("data-cfasync", "false");
-      script.dataset.adsterraFormat = item.name;
-      loaded.add(item.name);
-      script.onerror = () => { loaded.delete(item.name); script.remove(); };
-      document.body.appendChild(script);
-    }
-  }, [choice, pathname]);
-  // Vendor scripts can install persistent listeners; reload on withdrawal.
-  useEffect(() => {
-    if (choice === "deny" && loaded.size) window.location.reload();
-  }, [choice]);
-  return null;
-}
-
 export function AdsterraNative({ className = "" }: { className?: string }) {
   const choice = useChoice();
   const pathname = usePathname();
